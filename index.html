@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#0a0c10"/>
+<title>XAUUSD Analyst</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Barlow+Condensed:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--gold:#d4a017;--gold2:#f0c040;--bg:#0a0c10;--bg2:#0f1117;--bg3:#151820;--border:rgba(212,160,23,0.15);--text:#e8e8e8;--muted:rgba(232,232,232,0.4);--bull:#26a65b;--bear:#e53935;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--bg);color:var(--text);font-family:'Barlow Condensed',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(212,160,23,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(212,160,23,0.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px;}
+.header{position:sticky;top:0;z-index:200;background:rgba(10,12,16,0.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:11px 14px;}
+.au{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:11px;color:#0a0c10;box-shadow:0 0 14px rgba(212,160,23,0.3);flex-shrink:0;}
+.htitle{font-size:18px;font-weight:800;}
+.hsub{font-size:9px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px;}
+.live{display:flex;align-items:center;gap:4px;font-size:9px;font-weight:700;color:var(--gold);letter-spacing:2px;}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 5px var(--gold);animation:pulse 1.5s ease-in-out infinite;display:inline-block;}
+.tabs{display:flex;border-bottom:1px solid rgba(255,255,255,0.05);position:sticky;top:60px;z-index:199;background:rgba(10,12,16,0.97);backdrop-filter:blur(16px);overflow-x:auto;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:1;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 3px 6px;background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(255,255,255,0.28);font-size:16px;cursor:pointer;transition:all 0.2s;}
+.tab span{font-size:7.5px;font-weight:700;letter-spacing:0.3px;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.panel{display:none;padding:13px;max-width:600px;margin:0 auto;position:relative;z-index:1;}
+.panel.active{display:block;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(212,160,23,0.25),transparent);}
+.ctitle{font-size:9px;font-weight:700;color:rgba(212,160,23,0.6);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.sbox{background:var(--bg3);border-radius:9px;padding:9px 11px;}
+.slabel{font-size:8px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.sval{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;}
+.snote{font-size:8px;color:rgba(255,255,255,0.22);margin-top:2px;}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.03);}
+.srLabel{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.srVal{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;}
+.inp{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:#fff;font-size:14px;font-family:'IBM Plex Mono',monospace;width:100%;margin-bottom:9px;outline:none;transition:border-color 0.2s;}
+.inp:focus{border-color:var(--gold);}
+.inp::placeholder{color:rgba(255,255,255,0.2);}
+.sel{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:#fff;font-size:14px;font-family:'Barlow Condensed',sans-serif;width:100%;margin-bottom:9px;outline:none;appearance:none;}
+.btn{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:10px;padding:13px;font-weight:700;font-size:15px;color:#0a0c10;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px;margin-bottom:9px;}
+.btn-sec{width:100%;background:transparent;border:1px solid rgba(212,160,23,0.25);border-radius:10px;padding:11px;font-weight:600;font-size:13px;color:rgba(212,160,23,0.7);cursor:pointer;font-family:'Barlow Condensed',sans-serif;}
+.btn-sm{background:rgba(212,160,23,0.08);border:1px solid rgba(212,160,23,0.2);border-radius:7px;padding:5px 12px;font-size:11px;font-weight:600;color:var(--gold);cursor:pointer;font-family:'Barlow Condensed',sans-serif;}
+.btn-red{background:rgba(229,57,53,0.08);border:1px solid rgba(229,57,53,0.2);border-radius:7px;padding:5px 12px;font-size:11px;font-weight:600;color:var(--bear);cursor:pointer;font-family:'Barlow Condensed',sans-serif;}
+.result-card{background:var(--bg3);border:1px solid rgba(212,160,23,0.2);border-radius:11px;padding:14px;margin-bottom:12px;}
+.result-bias{font-size:22px;font-weight:800;letter-spacing:1px;margin-bottom:8px;}
+.result-bias.BUY{color:var(--bull);}
+.result-bias.SELL{color:var(--bear);}
+.result-bias.WAIT{color:var(--gold);}
+.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700;letter-spacing:1px;margin-right:5px;margin-bottom:5px;}
+.tag-bull{background:rgba(38,166,91,0.12);border:1px solid rgba(38,166,91,0.25);color:var(--bull);}
+.tag-bear{background:rgba(229,57,53,0.12);border:1px solid rgba(229,57,53,0.25);color:var(--bear);}
+.tag-gold{background:rgba(212,160,23,0.1);border:1px solid rgba(212,160,23,0.2);color:var(--gold);}
+/* Trade Journal */
+.trade-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:13px;margin-bottom:10px;position:relative;}
+.trade-card.win{border-left:3px solid var(--bull);}
+.trade-card.loss{border-left:3px solid var(--bear);}
+.trade-card.open{border-left:3px solid var(--gold);}
+.trade-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.trade-dir{font-size:14px;font-weight:800;letter-spacing:1px;}
+.trade-dir.BUY{color:var(--bull);}
+.trade-dir.SELL{color:var(--bear);}
+.trade-result{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:1px;}
+.trade-result.WIN{background:rgba(38,166,91,0.12);color:var(--bull);}
+.trade-result.LOSS{background:rgba(229,57,53,0.12);color:var(--bear);}
+.trade-result.OPEN{background:rgba(212,160,23,0.1);color:var(--gold);}
+.trade-result.BREAK{background:rgba(255,255,255,0.06);color:var(--muted);}
+.trade-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;}
+.tg-box{background:var(--bg3);border-radius:7px;padding:6px 8px;}
+.tg-label{font-size:7px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;}
+.tg-val{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;}
+.trade-notes{font-size:11px;color:var(--muted);line-height:1.4;padding:7px 9px;background:var(--bg3);border-radius:7px;}
+/* Stats */
+.stat-row{display:flex;gap:9px;margin-bottom:12px;}
+.stat-big{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:13px;text-align:center;}
+.stat-big-val{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;margin-bottom:3px;}
+.stat-big-label{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+/* Filter bar */
+.filter-bar{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;}
+.filter-bar::-webkit-scrollbar{display:none;}
+.fbtn{flex-shrink:0;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:5px 14px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.4);cursor:pointer;font-family:'Barlow Condensed',sans-serif;transition:all 0.2s;}
+.fbtn.active{background:rgba(212,160,23,0.1);border-color:rgba(212,160,23,0.3);color:var(--gold);}
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:500;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:20px 16px 32px;width:100%;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.modal-close{background:rgba(255,255,255,0.06);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;}
+.input-label{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px;display:block;}
+.copy-toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--gold);color:#0a0c10;padding:8px 20px;border-radius:20px;font-size:12px;font-weight:700;z-index:600;opacity:0;transition:opacity 0.3s;pointer-events:none;}
+.copy-toast.show{opacity:1;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.15}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fadein{animation:fadeIn 0.3s ease forwards;}
+.chart-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:12px;}
+.chart-header{padding:9px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.chart-title{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:1px;}
+.tf-btns{display:flex;gap:4px;}
+.tfbtn{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:5px;padding:3px 8px;font-size:10px;font-weight:600;color:rgba(255,255,255,0.4);cursor:pointer;font-family:'Barlow Condensed',sans-serif;transition:all 0.2s;}
+.tfbtn.active{background:rgba(212,160,23,0.12);border-color:rgba(212,160,23,0.3);color:var(--gold);}
+.empty-state{text-align:center;padding:30px 16px;color:var(--muted);font-size:13px;}
+.empty-icon{font-size:36px;margin-bottom:10px;}
+.footer{text-align:center;padding:12px;font-size:9px;color:rgba(255,255,255,0.12);}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:9px;">
+    <div class="au">Au</div>
+    <div><div class="htitle">XAUUSD Analyst</div><div class="hsub">Scalp · Journal · Live</div></div>
+  </div>
+  <div class="live"><span class="dot"></span>LIVE</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('chart')" id="tab-chart">📊<span>Chart</span></button>
+  <button class="tab" onclick="showTab('scalp')" id="tab-scalp">⚡<span>Scalp</span></button>
+  <button class="tab" onclick="showTab('journal')" id="tab-journal">📓<span>Journal</span></button>
+  <button class="tab" onclick="showTab('stats')" id="tab-stats">📈<span>Stats</span></button>
+  <button class="tab" onclick="showTab('sessions')" id="tab-sessions">🕐<span>Sessions</span></button>
+</div>
+
+<!-- CHART -->
+<div class="panel active" id="panel-chart">
+  <div class="chart-wrap">
+    <div class="chart-header">
+      <div class="chart-title">XAU/USD · TradingView</div>
+      <div class="tf-btns">
+        <button class="tfbtn" onclick="setTF('1')">1M</button>
+        <button class="tfbtn" onclick="setTF('5')">5M</button>
+        <button class="tfbtn" onclick="setTF('15')">15M</button>
+        <button class="tfbtn active" onclick="setTF('60')">1H</button>
+        <button class="tfbtn" onclick="setTF('D')">1D</button>
+      </div>
+    </div>
+    <div id="tv-container" style="height:420px;"></div>
+  </div>
+  <div class="card fadein">
+    <div class="ctitle">Quick Actions</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+      <button class="btn" style="margin:0;" onclick="showTab('scalp')">⚡ New Scalp Setup</button>
+      <button class="btn" style="margin:0;background:linear-gradient(135deg,#1a3a2a,#1e4530);color:var(--bull);border:1px solid rgba(38,166,91,0.3);" onclick="openLogTrade()">📓 Log Trade</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCALP SETUP -->
+<div class="panel" id="panel-scalp">
+  <div class="card fadein">
+    <div class="ctitle">Scalp Setup Calculator</div>
+    <label class="input-label">Current Price (XAUUSD)</label>
+    <input class="inp" id="scalpPrice" type="number" placeholder="e.g. 3285.50" step="0.01" oninput="calcScalp()"/>
+    <label class="input-label">Direction</label>
+    <select class="sel" id="scalpDir" onchange="calcScalp()">
+      <option value="BUY">BUY (Long)</option>
+      <option value="SELL">SELL (Short)</option>
+    </select>
+    <label class="input-label">Session</label>
+    <select class="sel" id="scalpSession" onchange="calcScalp()">
+      <option value="london">London Open (08:00–10:00 UTC)</option>
+      <option value="overlap">NY-London Overlap (13:00–17:00 UTC)</option>
+      <option value="ny">New York Session (13:00–22:00 UTC)</option>
+      <option value="asia">Asia Session (00:00–09:00 UTC)</option>
+    </select>
+    <label class="input-label">Account Size ($)</label>
+    <input class="inp" id="scalpAccount" type="number" placeholder="e.g. 1000" value="1000" oninput="calcScalp()"/>
+    <label class="input-label">Risk Per Trade (%)</label>
+    <input class="inp" id="scalpRisk" type="number" placeholder="e.g. 1" value="1" step="0.1" oninput="calcScalp()"/>
+    <label class="input-label">Stop Loss (pips)</label>
+    <input class="inp" id="scalpSL" type="number" placeholder="e.g. 30" value="30" oninput="calcScalp()"/>
+  </div>
+
+  <div id="scalpResult" style="display:none;">
+    <div class="result-card fadein" id="scalpResultCard">
+      <!-- filled by JS -->
+    </div>
+    <button class="btn" onclick="copySetup()">📋 Copy Setup</button>
+    <button class="btn-sec" onclick="saveToJournal()">📓 Save to Journal</button>
+  </div>
+</div>
+
+<!-- JOURNAL -->
+<div class="panel" id="panel-journal">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <div style="font-size:16px;font-weight:700;">Trade History</div>
+    <button class="btn-sm" onclick="openLogTrade()">+ Log Trade</button>
+  </div>
+  <div class="filter-bar" id="filterBar">
+    <button class="fbtn active" onclick="filterTrades('ALL')">All</button>
+    <button class="fbtn" onclick="filterTrades('WIN')">Wins 🟢</button>
+    <button class="fbtn" onclick="filterTrades('LOSS')">Losses 🔴</button>
+    <button class="fbtn" onclick="filterTrades('OPEN')">Open 🟡</button>
+    <button class="fbtn" onclick="filterTrades('BUY')">Buys</button>
+    <button class="fbtn" onclick="filterTrades('SELL')">Sells</button>
+  </div>
+  <div id="tradeList"></div>
+</div>
+
+<!-- STATS -->
+<div class="panel" id="panel-stats">
+  <div id="statsContent"></div>
+</div>
+
+<!-- SESSIONS -->
+<div class="panel" id="panel-sessions">
+  <div id="sessionsContent"></div>
+</div>
+
+<!-- LOG TRADE MODAL -->
+<div class="modal-overlay" id="logModal">
+  <div class="modal">
+    <div class="modal-title">
+      Log Trade
+      <button class="modal-close" onclick="closeLogTrade()">✕</button>
+    </div>
+    <label class="input-label">Date & Time</label>
+    <input class="inp" id="tradeDate" type="datetime-local"/>
+    <label class="input-label">Direction</label>
+    <select class="sel" id="tradeDir">
+      <option value="BUY">BUY (Long)</option>
+      <option value="SELL">SELL (Short)</option>
+    </select>
+    <label class="input-label">Entry Price</label>
+    <input class="inp" id="tradeEntry" type="number" placeholder="e.g. 3285.50" step="0.01"/>
+    <label class="input-label">Stop Loss</label>
+    <input class="inp" id="tradeSL" type="number" placeholder="e.g. 3270.00" step="0.01"/>
+    <label class="input-label">Take Profit</label>
+    <input class="inp" id="tradeTP" type="number" placeholder="e.g. 3315.00" step="0.01"/>
+    <label class="input-label">Lot Size</label>
+    <input class="inp" id="tradeLot" type="number" placeholder="e.g. 0.02" step="0.01" value="0.01"/>
+    <label class="input-label">Session</label>
+    <select class="sel" id="tradeSession">
+      <option value="London">London</option>
+      <option value="NY-London Overlap">NY-London Overlap</option>
+      <option value="New York">New York</option>
+      <option value="Asia">Asia</option>
+    </select>
+    <label class="input-label">Result</label>
+    <select class="sel" id="tradeResult">
+      <option value="OPEN">Open (Running)</option>
+      <option value="WIN">Win ✅</option>
+      <option value="LOSS">Loss ❌</option>
+      <option value="BREAK">Break Even</option>
+    </select>
+    <label class="input-label">Exit Price (if closed)</label>
+    <input class="inp" id="tradeExit" type="number" placeholder="e.g. 3310.00" step="0.01"/>
+    <label class="input-label">Notes</label>
+    <textarea class="inp" id="tradeNotes" rows="3" placeholder="Setup reason, what you saw, lessons learned..."></textarea>
+    <button class="btn" onclick="saveTrade()">💾 Save Trade</button>
+  </div>
+</div>
+
+<div class="copy-toast" id="copyToast">Copied to clipboard!</div>
+<div class="footer">⚠️ Educational only · Not financial advice · Always manage risk</div>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+// ── STORAGE ───────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'xauusd_trades_v1';
+let trades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let activeFilter = 'ALL';
+let currentSetup = null;
+
+function saveTrades() { localStorage.setItem(STORAGE_KEY, JSON.stringify(trades)); }
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='journal') renderTrades();
+  if(name==='stats') renderStats();
+  if(name==='sessions') renderSessions();
+  if(name==='scalp') calcScalp();
+}
+
+// ── TRADINGVIEW ───────────────────────────────────────────────────────────────
+function initChart(tf) {
+  document.getElementById('tv-container').innerHTML='';
+  new TradingView.widget({
+    container_id:'tv-container', symbol:'OANDA:XAUUSD', interval:tf,
+    theme:'dark', style:'1', locale:'en', toolbar_bg:'#0f1117',
+    enable_publishing:false, hide_top_toolbar:false, save_image:false,
+    backgroundColor:'#0f1117', gridColor:'rgba(212,160,23,0.04)',
+    studies:['RSI@tv-basicstudies','MACD@tv-basicstudies'],
+    width:'100%', height:420, allow_symbol_change:false,
+    details:false, hotlist:false, calendar:false,
+  });
+}
+function setTF(tf) {
+  document.querySelectorAll('.tfbtn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  initChart(tf);
+}
+
+// ── SCALP CALCULATOR ──────────────────────────────────────────────────────────
+function calcScalp() {
+  const price   = parseFloat(document.getElementById('scalpPrice').value);
+  const dir     = document.getElementById('scalpDir').value;
+  const session = document.getElementById('scalpSession').value;
+  const account = parseFloat(document.getElementById('scalpAccount').value||1000);
+  const risk    = parseFloat(document.getElementById('scalpRisk').value||1);
+  const slPips  = parseFloat(document.getElementById('scalpSL').value||30);
+
+  if (!price || price<=0) { document.getElementById('scalpResult').style.display='none'; return; }
+
+  // Session-based TP multipliers
+  const sessionData = {
+    london:  {name:'London Open',  tp1:1.5, tp2:2.5, note:'Watch for Asian range sweep first 15 min'},
+    overlap: {name:'NY-London',    tp1:2.0, tp2:3.0, note:'Highest probability — best R:R setups'},
+    ny:      {name:'New York',     tp1:1.5, tp2:2.0, note:'Power hour 13:00–14:30 UTC only'},
+    asia:    {name:'Asia Session', tp1:1.0, tp2:1.5, note:'Low vol — tight targets, small size'},
+  };
+  const sess = sessionData[session];
+
+  // Calculate levels
+  const pipSize  = 0.1; // 1 pip on XAUUSD = 0.10
+  const slPoints = slPips * pipSize;
+  const tp1Points = slPoints * sess.tp1;
+  const tp2Points = slPoints * sess.tp2;
+
+  let entry, sl, tp1, tp2;
+  if (dir==='BUY') {
+    entry = price;
+    sl    = price - slPoints;
+    tp1   = price + tp1Points;
+    tp2   = price + tp2Points;
+  } else {
+    entry = price;
+    sl    = price + slPoints;
+    tp1   = price - tp1Points;
+    tp2   = price - tp2Points;
+  }
+
+  // Lot size
+  const riskAmt = account * (risk/100);
+  const pipVal  = 1.0; // $1 per pip per 0.1 lot on XAUUSD (approximate)
+  const lotSize = Math.max(0.01, Math.round((riskAmt/(slPips*pipVal))*100)/100);
+
+  // Potential P&L
+  const pnlTP1  = (lotSize * tp1Points * 100).toFixed(2);
+  const pnlTP2  = (lotSize * tp2Points * 100).toFixed(2);
+  const pnlSL   = (riskAmt).toFixed(2);
+
+  const rr1 = sess.tp1.toFixed(1);
+  const rr2 = sess.tp2.toFixed(1);
+
+  currentSetup = { price, dir, session:sess.name, entry:entry.toFixed(2), sl:sl.toFixed(2), tp1:tp1.toFixed(2), tp2:tp2.toFixed(2), lotSize, riskAmt:riskAmt.toFixed(2), slPips, pnlTP1, pnlTP2, rr1, rr2 };
+
+  document.getElementById('scalpResult').style.display='block';
+  document.getElementById('scalpResultCard').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="result-bias ${dir}">${dir === 'BUY' ? '🟢' : '🔴'} ${dir}</div>
+      <span class="tag ${dir==='BUY'?'tag-bull':'tag-bear'}">${sess.name}</span>
+    </div>
+
+    <div class="grid2" style="margin-bottom:10px;">
+      <div class="sbox"><div class="slabel">Entry</div><div class="sval">$${entry.toFixed(2)}</div></div>
+      <div class="sbox"><div class="slabel">Lot Size</div><div class="sval" style="color:var(--gold);">${lotSize}</div></div>
+      <div class="sbox"><div class="slabel">Stop Loss</div><div class="sval" style="color:var(--bear);">$${sl.toFixed(2)}</div><div class="snote">${slPips} pips · -$${pnlSL}</div></div>
+      <div class="sbox"><div class="slabel">Risk Amount</div><div class="sval" style="color:var(--bear);">$${pnlSL}</div><div class="snote">${risk}% of account</div></div>
+    </div>
+
+    <div style="background:rgba(38,166,91,0.06);border:1px solid rgba(38,166,91,0.15);border-radius:9px;padding:11px;margin-bottom:10px;">
+      <div style="font-size:9px;color:rgba(38,166,91,0.7);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Take Profits</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <div><div style="font-size:9px;color:var(--muted);">TP1 (50% close)</div><div style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:var(--bull);">$${tp1.toFixed(2)}</div><div style="font-size:9px;color:var(--muted);">R:R 1:${rr1} · +$${pnlTP1}</div></div>
+        <div style="text-align:right;"><div style="font-size:9px;color:var(--muted);">TP2 (full close)</div><div style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:var(--bull);">$${tp2.toFixed(2)}</div><div style="font-size:9px;color:var(--muted);">R:R 1:${rr2} · +$${pnlTP2}</div></div>
+      </div>
+    </div>
+
+    <div style="background:var(--bg3);border-radius:9px;padding:10px;font-size:12px;color:var(--muted);line-height:1.55;">
+      💡 <strong style="color:var(--text);">${sess.name}:</strong> ${sess.note}<br>
+      Move SL to breakeven after TP1 hit. Trail remaining to TP2.
+    </div>
+  `;
+}
+
+function copySetup() {
+  if (!currentSetup) return;
+  const s = currentSetup;
+  const text = `XAUUSD ${s.dir} SETUP\n` +
+    `Session: ${s.session}\n` +
+    `Entry: $${s.entry}\n` +
+    `Stop Loss: $${s.sl} (${s.slPips} pips)\n` +
+    `TP1: $${s.tp1} (R:R 1:${s.rr1})\n` +
+    `TP2: $${s.tp2} (R:R 1:${s.rr2})\n` +
+    `Lot Size: ${s.lotSize}\n` +
+    `Risk: $${s.riskAmt}`;
+  navigator.clipboard.writeText(text).catch(()=>{});
+  showToast('Setup copied!');
+}
+
+function saveToJournal() {
+  if (!currentSetup) return;
+  const s = currentSetup;
+  // Pre-fill modal
+  document.getElementById('tradeDir').value    = s.dir;
+  document.getElementById('tradeEntry').value  = s.entry;
+  document.getElementById('tradeSL').value     = s.sl;
+  document.getElementById('tradeTP').value     = s.tp1;
+  document.getElementById('tradeLot').value    = s.lotSize;
+  document.getElementById('tradeDate').value   = new Date().toISOString().slice(0,16);
+  openLogTrade();
+}
+
+// ── TRADE JOURNAL ─────────────────────────────────────────────────────────────
+function openLogTrade() {
+  document.getElementById('tradeDate').value = new Date().toISOString().slice(0,16);
+  document.getElementById('logModal').classList.add('open');
+}
+function closeLogTrade() {
+  document.getElementById('logModal').classList.remove('open');
+}
+
+function saveTrade() {
+  const dir    = document.getElementById('tradeDir').value;
+  const entry  = parseFloat(document.getElementById('tradeEntry').value);
+  const sl     = parseFloat(document.getElementById('tradeSL').value);
+  const tp     = parseFloat(document.getElementById('tradeTP').value);
+  const lot    = parseFloat(document.getElementById('tradeLot').value||0.01);
+  const sess   = document.getElementById('tradeSession').value;
+  const result = document.getElementById('tradeResult').value;
+  const exit   = parseFloat(document.getElementById('tradeExit').value)||null;
+  const notes  = document.getElementById('tradeNotes').value;
+  const date   = document.getElementById('tradeDate').value;
+
+  if (!entry) { alert('Please enter entry price'); return; }
+
+  // Calculate pips & P&L
+  const slPips  = Math.abs(entry-sl)/0.1;
+  const tpPips  = Math.abs(tp-entry)/0.1;
+  const rr      = slPips>0?(tpPips/slPips).toFixed(1):'—';
+  let pnl = 0;
+  if (exit && result!=='OPEN') {
+    const diff = dir==='BUY' ? exit-entry : entry-exit;
+    pnl = (diff/0.1)*lot*1.0; // approximate pip value
+  }
+
+  const trade = {
+    id: Date.now(),
+    date, dir, entry, sl, tp, lot, session:sess,
+    result, exit, notes, slPips: slPips.toFixed(1),
+    tpPips: tpPips.toFixed(1), rr, pnl: pnl.toFixed(2),
+  };
+
+  trades.unshift(trade);
+  saveTrades();
+  closeLogTrade();
+  showToast('Trade saved!');
+
+  // Reset form
+  ['tradeEntry','tradeSL','tradeTP','tradeExit','tradeNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('tradeResult').value='OPEN';
+  document.getElementById('tradeLot').value='0.01';
+
+  if(document.getElementById('panel-journal').classList.contains('active')) renderTrades();
+  if(document.getElementById('panel-stats').classList.contains('active')) renderStats();
+}
+
+function deleteTrade(id) {
+  if(!confirm('Delete this trade?')) return;
+  trades = trades.filter(t=>t.id!==id);
+  saveTrades();
+  renderTrades();
+  if(document.getElementById('panel-stats').classList.contains('active')) renderStats();
+}
+
+function filterTrades(f) {
+  activeFilter = f;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderTrades();
+}
+
+function renderTrades() {
+  let filtered = trades;
+  if(activeFilter==='WIN')  filtered = trades.filter(t=>t.result==='WIN');
+  else if(activeFilter==='LOSS') filtered = trades.filter(t=>t.result==='LOSS');
+  else if(activeFilter==='OPEN') filtered = trades.filter(t=>t.result==='OPEN');
+  else if(activeFilter==='BUY')  filtered = trades.filter(t=>t.dir==='BUY');
+  else if(activeFilter==='SELL') filtered = trades.filter(t=>t.dir==='SELL');
+
+  const el = document.getElementById('tradeList');
+  if(!filtered.length) {
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">📓</div>No trades yet.<br>Tap <strong>+ Log Trade</strong> to start your journal.</div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(t=>`
+    <div class="trade-card ${t.result.toLowerCase()} fadein">
+      <div class="trade-header">
+        <div>
+          <div class="trade-dir ${t.dir}">${t.dir==='BUY'?'🟢':'🔴'} ${t.dir}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">${new Date(t.date).toLocaleString()} · ${t.session}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+          <span class="trade-result ${t.result}">${t.result}</span>
+          ${t.result!=='OPEN'&&t.pnl!=0?`<span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:${parseFloat(t.pnl)>=0?'var(--bull)':'var(--bear)'};">${parseFloat(t.pnl)>=0?'+':''}$${t.pnl}</span>`:''}
+        </div>
+      </div>
+      <div class="trade-grid">
+        <div class="tg-box"><div class="tg-label">Entry</div><div class="tg-val">$${t.entry}</div></div>
+        <div class="tg-box"><div class="tg-label">Stop Loss</div><div class="tg-val" style="color:var(--bear);">$${t.sl}</div></div>
+        <div class="tg-box"><div class="tg-label">Take Profit</div><div class="tg-val" style="color:var(--bull);">$${t.tp}</div></div>
+        <div class="tg-box"><div class="tg-label">Lot Size</div><div class="tg-val">${t.lot}</div></div>
+        <div class="tg-box"><div class="tg-label">SL Pips</div><div class="tg-val">${t.slPips}</div></div>
+        <div class="tg-box"><div class="tg-label">R:R</div><div class="tg-val" style="color:var(--gold);">1:${t.rr}</div></div>
+      </div>
+      ${t.notes?`<div class="trade-notes">💬 ${t.notes}</div>`:''}
+      <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:9px;">
+        <button class="btn-red" onclick="deleteTrade(${t.id})">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+function renderStats() {
+  const closed = trades.filter(t=>t.result!=='OPEN');
+  const wins   = trades.filter(t=>t.result==='WIN');
+  const losses = trades.filter(t=>t.result==='LOSS');
+  const winRate = closed.length ? Math.round((wins.length/closed.length)*100) : 0;
+  const totalPnL = trades.reduce((sum,t)=>sum+parseFloat(t.pnl||0),0);
+  const avgRR = closed.length ? (closed.reduce((s,t)=>s+parseFloat(t.rr||0),0)/closed.length).toFixed(1) : '—';
+
+  // Session breakdown
+  const sessions = {};
+  trades.forEach(t=>{
+    if(!sessions[t.session]) sessions[t.session]={total:0,wins:0};
+    sessions[t.session].total++;
+    if(t.result==='WIN') sessions[t.session].wins++;
+  });
+
+  // Direction breakdown
+  const buys  = trades.filter(t=>t.dir==='BUY').length;
+  const sells = trades.filter(t=>t.dir==='SELL').length;
+
+  document.getElementById('statsContent').innerHTML=`
+    <div class="stat-row fadein">
+      <div class="stat-big"><div class="stat-big-val" style="color:${winRate>=50?'var(--bull)':'var(--bear)'};">${winRate}%</div><div class="stat-big-label">Win Rate</div></div>
+      <div class="stat-big"><div class="stat-big-val" style="color:${totalPnL>=0?'var(--bull)':'var(--bear)'};">${totalPnL>=0?'+':''}$${totalPnL.toFixed(2)}</div><div class="stat-big-label">Total P&L</div></div>
+    </div>
+    <div class="stat-row fadein">
+      <div class="stat-big"><div class="stat-big-val">${trades.length}</div><div class="stat-big-label">Total Trades</div></div>
+      <div class="stat-big"><div class="stat-big-val" style="color:var(--gold);">1:${avgRR}</div><div class="stat-big-label">Avg R:R</div></div>
+    </div>
+    <div class="card fadein">
+      <div class="ctitle">Win / Loss Breakdown</div>
+      <div class="grid2">
+        <div class="sbox"><div class="slabel">Wins</div><div class="sval" style="color:var(--bull);">${wins.length}</div></div>
+        <div class="sbox"><div class="slabel">Losses</div><div class="sval" style="color:var(--bear);">${losses.length}</div></div>
+        <div class="sbox"><div class="slabel">Buy Trades</div><div class="sval">${buys}</div></div>
+        <div class="sbox"><div class="slabel">Sell Trades</div><div class="sval">${sells}</div></div>
+      </div>
+    </div>
+    ${Object.keys(sessions).length?`
+    <div class="card fadein">
+      <div class="ctitle">Performance by Session</div>
+      ${Object.entries(sessions).map(([sess,data])=>`
+        <div class="srow">
+          <span style="font-size:13px;font-weight:600;">${sess}</span>
+          <div style="text-align:right;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:${data.total>0&&(data.wins/data.total)>=0.5?'var(--bull)':'var(--bear)'};">${data.total>0?Math.round((data.wins/data.total)*100):0}%</span>
+            <span style="font-size:10px;color:var(--muted);margin-left:6px;">${data.wins}W / ${data.total-data.wins}L</span>
+          </div>
+        </div>`).join('')}
+    </div>`:
+    `<div class="empty-state"><div class="empty-icon">📈</div>Log trades to see stats</div>`}
+  `;
+}
+
+// ── SESSIONS ──────────────────────────────────────────────────────────────────
+function renderSessions() {
+  const now=new Date(), utcH=now.getUTCHours(), utcM=now.getUTCMinutes(), utcMins=utcH*60+utcM;
+  const sessions=[
+    {name:'Tokyo / Asia',open:0,close:9*60,color:'#60a5fa',desc:'Low vol · Mark H/L range · 30–80 pip range typical'},
+    {name:'London',open:8*60,close:17*60,color:'#a78bfa',desc:'⭐ Highest volume · Sets daily direction · Watch open'},
+    {name:'New York',open:13*60,close:22*60,color:'#34d399',desc:'⭐⭐ Peak volatility · Best scalping · Power hour'},
+    {name:'NY–London Overlap',open:13*60,close:17*60,color:'#fbbf24',desc:'🔥 Maximum liquidity · Highest probability setups'},
+  ];
+  function isActive(s){return utcMins>=s.open&&utcMins<s.close;}
+  function timeUntil(s){
+    if(isActive(s)){const r=s.close-utcMins;return`Closes in ${Math.floor(r/60)}h ${r%60}m`;}
+    let m=s.open-utcMins;if(m<0)m+=1440;
+    return`Opens in ${Math.floor(m/60)}h ${m%60}m`;
+  }
+  document.getElementById('sessionsContent').innerHTML=`
+    <div class="card fadein">
+      <div class="ctitle">Sessions · UTC ${now.toUTCString().slice(17,22)}</div>
+      ${sessions.map(s=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.03);">
+          <div style="width:7px;height:7px;border-radius:50%;background:${isActive(s)?s.color:'rgba(255,255,255,0.12)'};flex-shrink:0;${isActive(s)?'box-shadow:0 0 6px '+s.color+';animation:pulse 1.5s infinite;':''}"></div>
+          <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:${isActive(s)?s.color:'rgba(255,255,255,0.55)'};">${s.name}</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">${s.desc}</div></div>
+          <div style="text-align:right;"><div style="font-size:9px;font-weight:700;color:${isActive(s)?s.color:'rgba(255,255,255,0.2)'};">${isActive(s)?'● OPEN':'○ CLOSED'}</div><div style="font-size:9px;color:var(--muted);margin-top:2px;font-family:'IBM Plex Mono',monospace;">${timeUntil(s)}</div></div>
+        </div>`).join('')}
+    </div>
+    <div class="card fadein">
+      <div class="ctitle">Best Scalp Windows (UTC)</div>
+      ${[['08:00–10:00','London Open','Breakout after Asian sweep'],['13:00–15:00','NY-London Overlap','🔥 Highest probability'],['13:30','US Open','Momentum spike'],['15:00–17:00','London Close','Reversals']].map(([t,l,d])=>`
+        <div class="srow">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold);flex-shrink:0;">${t}</span>
+          <div style="text-align:right;"><div style="font-size:13px;font-weight:600;">${l}</div><div style="font-size:10px;color:var(--muted);">${d}</div></div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t=document.getElementById('copyToast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.onload = function() {
+  initChart('60');
+  calcScalp();
+  setInterval(()=>{
+    if(document.getElementById('panel-sessions').classList.contains('active')) renderSessions();
+  },60000);
+};
+</script>
+</body>
+</html>
